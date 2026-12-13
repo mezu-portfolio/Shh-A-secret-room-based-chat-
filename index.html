@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shh! A Secret — Encrypted Messages, Audio & Video</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #121215;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.85rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background-color: #27272a;
+      color: #ffffff;
+      border-color: #3f3f46;
+    }
+
+    main {
+      flex: 1;
+      max-width: 840px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .p2p-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      background-color: #09090b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--emerald);
+    }
+
+    .code-box {
+      font-family: monospace;
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      text-align: center;
+      max-width: 135px;
+      color: var(--emerald);
+      font-weight: bold;
+    }
+
+    .code-input {
+      font-family: monospace;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      text-align: center;
+      max-width: 145px;
+      text-transform: uppercase;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-green { background-color: var(--emerald); }
+    .btn-green:hover { background-color: var(--emerald-hover); }
+    .btn-blue { background-color: var(--blue); }
+    .btn-blue:hover { background-color: var(--blue-hover); }
+    .btn-gray { background-color: #27272a; color: var(--text); }
+    .btn-gray:hover { background-color: #3f3f46; }
+    .btn-red { background-color: var(--red); }
+    .btn-red:hover { background-color: var(--red-hover); }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #16161a;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: #27272a;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+
+    .badge.online {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+    }
+
+    .messages {
+      flex: 1;
+      padding: 16px;
+      min-height: 260px;
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: auto;
+    }
+
+    .msg {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      background-color: #18181b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #222226;
+      word-break: break-word;
+    }
+
+    .msg .sender {
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--emerald);
+      margin-right: 6px;
+      font-weight: bold;
+    }
+
+    .chat-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background-color: #09090b;
+      display: flex;
+      gap: 8px;
+    }
+
+    .file-label {
+      background-color: #27272a;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .file-label:hover {
+      background-color: #3f3f46;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .video-wrap {
+      background-color: #000000;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vid-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      Shh! A Secret <span>· P2P & No Signup</span>
+    </div>
+    <nav>
+      <button onclick="switchTab('dm')" id="tab-dm" class="tab-btn active">Chat</button>
+      <button onclick="switchTab('call')" id="tab-call" class="tab-btn">Audio / Video</button>
+      <button onclick="switchTab('public')" id="tab-public" class="tab-btn">Public Lounge</button>
+      <button onclick="switchTab('groups')" id="tab-groups" class="tab-btn">Groups</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- P2P Connection Bar (Shared for Chat & Calls) -->
+    <section id="p2p-controls" class="card p2p-grid">
+      <div>
+        <label>Your Secret 6-Character Code</label>
+        <div class="row">
+          <input id="my-code" type="text" readonly placeholder="······" class="code-box" />
+          <button onclick="initPeer()" class="btn-green">Generate</button>
+          <button onclick="copyCode()" class="btn-gray">Copy</button>
+        </div>
+        <p id="peer-status" class="hint">Click Generate to get a secret peer ID.</p>
+      </div>
+
+      <div>
+        <label>Connect to Peer</label>
+        <div class="row">
+          <input id="remote-code" type="text" maxlength="6" placeholder="ENTER CODE" class="code-input" />
+          <button onclick="connectToPeer()" class="btn-blue">Join</button>
+        </div>
+        <p class="hint">Encrypted peer-to-peer · Nothing stored on server</p>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DIRECT MESSAGE -->
+    <section id="view-dm" class="view-section card chat-box">
+      <div class="chat-header">
+        <div>
+          <strong>Secret Direct Message</strong>
+          <span id="dm-conn-badge" class="badge">Not connected</span>
+        </div>
+        <button onclick="disconnectPeer()" class="btn-gray" style="padding:4px 10px;font-size:0.75rem;">Leave</button>
+      </div>
+      <div id="dm-messages" class="messages">
+        <div class="empty-msg">Generate a secret code or enter one to start chatting.</div>
+      </div>
+      <div class="chat-footer">
+        <input id="dm-input" type="text" placeholder="Whisper an encrypted message..." onkeydown="if(event.key==='Enter') sendDM()" />
+        <label class="file-label" title="Send File">
+          📎
+          <input type="file" id="dm-file" class="hidden" onchange="sendFile(event)" />
+        </label>
+        <button onclick="sendDM()" class="btn-green">Send</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AUDIO / VIDEO CALL -->
+    <section id="view-call" class="view-section card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong>Peer-to-Peer Media Call</strong>
+        <div class="row">
+          <button onclick="startCall(false)" class="btn-green">Audio Call</button>
+          <button onclick="startCall(true)" class="btn-blue">Video Call</button>
+          <button onclick="endCall()" class="btn-red">End</button>
+        </div>
+      </div>
+      <div class="video-grid">
+        <div class="video-wrap">
+          <video id="local-video" autoplay muted playsinline></video>
+  
